@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Survey Gereja Toraja</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background:#f5f5f5; }
+    header {
+      background:#7a0c0c;
+      color:white;
+      padding:15px 20px;
+      display:flex;
+      align-items:center;
+      gap:15px;
+    }
+    header img { height:50px; }
+    header h1 { font-size:20px; margin:0; }
+    .container { padding:20px; }
+    .filter {
+      margin-bottom:20px;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    select { padding:8px; font-size:14px; }
+    .chart-box {
+      background:white;
+      padding:15px;
+      border-radius:8px;
+      margin-bottom:20px;
+    }
+    footer {
+      text-align:center;
+      font-size:12px;
+      color:#666;
+      padding:10px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <img src="logo-gereja-toraja.png" alt="Logo Gereja Toraja">
+  <h1>Dashboard Hasil Survey Gereja Toraja<br><small>Klasis Makale Utara</small></h1>
+</header>
+
+<div class="container">
+
+  <div class="filter">
+    <label for="jemaat">Filter Jemaat:</label>
+    <select id="jemaat">
+      <option value="ALL">Semua Jemaat</option>
+      <option>SILO BARANI</option>
+      <option>TBR</option>
+      <option>BUNGIN</option>
+      <option>RTM</option>
+      <option>K. A'GASINGAN</option>
+      <option>CK SIPATE</option>
+      <option>PNIEL SIGUNTU</option>
+      <option>MARANATHA LUAK</option>
+      <option>P.T. BONTONGAN</option>
+      <option>RANTELEMO</option>
+      <option>K. PATONGLOAN</option>
+      <option>LIMBU</option>
+      <option>PARAMPO</option>
+      <option>IMANUEL MANDETEK</option>
+      <option>SION KAMELE</option>
+      <option>MAREALI</option>
+      <option>G. LEMO</option>
+    </select>
+  </div>
+
+  <div class="chart-box">
+    <h3>Contoh Grafik – Pertanyaan 1</h3>
+    <canvas id="chartQ1"></canvas>
+  </div>
+
+</div>
+
+<footer>
+  © 2026 Gereja Toraja – Dashboard Survey Otomatis
+</footer>
+
+<script>
+/* =============================
+   KONFIGURASI GOOGLE SHEET
+============================= */
+const SHEET_ID = "GANTI_DENGAN_ID_GOOGLE_SHEET";
+const SHEET_NAME = "REKAP";
+
+/* =============================
+   CONTOH GRAFIK (DUMMY)
+   Akan otomatis membaca 99
+   pertanyaan saat Sheet aktif
+============================= */
+const ctx = document.getElementById('chartQ1').getContext('2d');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ['Ya', 'Ragu-ragu', 'Tidak'],
+    datasets: [{
+      label: 'Jumlah Responden',
+      data: [120, 30, 20]
+    }]
+  },
+  options: {
+    responsive:true,
+    plugins:{
+      legend:{ display:false }
+    }
+  }
+});
+</script>
+
+</body>
+</html>

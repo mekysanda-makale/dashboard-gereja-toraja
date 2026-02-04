@@ -1,195 +1,142 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <title>Survey Gereja Toraja</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<title>Survey Gereja Toraja</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f2;
-      margin: 0;
-    }
-    header {
-      background: #000;
-      color: #fff;
-      padding: 15px;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-    header img {
-      height: 50px;
-    }
-    main {
-      max-width: 900px;
-      margin: 20px auto;
-      background: #fff;
-      padding: 20px;
-      border-radius: 8px;
-    }
-    .question {
-      margin-bottom: 15px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #ddd;
-    }
-    select, button {
-      padding: 8px;
-      font-size: 14px;
-      margin-top: 5px;
-    }
-    button {
-      background: #000;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      border-radius: 4px;
-    }
-    button:disabled {
-      background: #aaa;
-      cursor: not-allowed;
-    }
-  </style>
+<style>
+body { font-family: Arial, sans-serif; background:#f2f2f2; margin:0 }
+header { background:#000; color:#fff; padding:15px; display:flex; gap:15px; align-items:center }
+header img { height:50px }
+main { max-width:900px; margin:20px auto; background:#fff; padding:20px; border-radius:8px }
+.question { margin-bottom:15px; padding-bottom:10px; border-bottom:1px solid #ddd }
+button { padding:8px 14px; background:#000; color:#fff; border:none; border-radius:4px; cursor:pointer }
+button:disabled { background:#999 }
+nav { margin-top:20px; display:flex; justify-content:space-between }
+</style>
 </head>
 
 <body>
 
 <header>
-  <img src="logo-gereja-toraja.png" alt="Logo Gereja Toraja">
-  <h2>Survey Gereja Toraja – Klasis Makale Utara</h2>
+  <img src="logo-gereja-toraja.png">
+  <h3>Survey Gereja Toraja – Klasis Makale Utara</h3>
 </header>
 
 <main>
-  <form id="surveyForm">
+<form id="surveyForm">
 
-    <!-- DROPDOWN JEMAAT -->
-    <label><strong>Pilih Jemaat:</strong></label><br>
-    <select id="jemaatSelect" required>
-      <option value="">-- Pilih Jemaat --</option>
-      <option>SILO BARANI</option>
-      <option>TBR</option>
-      <option>BUNGIN</option>
-      <option>RTM</option>
-      <option>K. A'GASINGAN</option>
-      <option>CK SIPATE</option>
-      <option>PNIEL SIGUNTU</option>
-      <option>MARANATHA LUAK</option>
-      <option>P.T. BONTONGAN</option>
-      <option>RANTELEMO</option>
-      <option>K. PATONGLOAN</option>
-      <option>LIMBU</option>
-      <option>PARAMPO</option>
-      <option>IMANUEL MANDETEK</option>
-      <option>SION KAMELE</option>
-      <option>MAREALI</option>
-      <option>G. LEMO</option>
-    </select>
+<label><strong>Pilih Jemaat</strong></label><br>
+<select id="jemaatSelect" required>
+<option value="">-- Pilih Jemaat --</option>
+<option>SILO BARANI</option><option>TBR</option><option>BUNGIN</option>
+<option>RTM</option><option>K. A'GASINGAN</option><option>CK SIPATE</option>
+<option>PNIEL SIGUNTU</option><option>MARANATHA LUAK</option>
+<option>P.T. BONTONGAN</option><option>RANTELEMO</option>
+<option>K. PATONGLOAN</option><option>LIMBU</option><option>PARAMPO</option>
+<option>IMANUEL MANDETEK</option><option>SION KAMELE</option>
+<option>MAREALI</option><option>G. LEMO</option>
+</select>
 
-    <p id="kuotaInfo" style="font-weight:bold;margin-top:6px;"></p>
+<p id="kuotaInfo" style="font-weight:bold"></p>
+<hr>
 
-    <hr>
+<div id="pagesContainer"></div>
 
-    <!-- TEMPAT 99 PERTANYAAN -->
-    <div id="questionContainer"></div>
+<nav>
+<button type="button" id="prevBtn">⬅ Sebelumnya</button>
+<button type="button" id="nextBtn">Berikutnya ➡</button>
+</nav>
 
-    <br>
-    <button type="submit" id="submitBtn">Kirim Survey</button>
-  </form>
+</form>
 </main>
 
 <script>
-/* ===============================
-   KONFIGURASI
-================================ */
-const SCRIPT_URL =
-"https://script.google.com/macros/s/AKfycbyX7zIsDorVPiFtr1qILVM9xx1oHa3jptcWXPGaYHeK0ERf_HUO2GbRtxdV0Fpbrmax/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyX7zIsDorVPiFtr1qILVM9xx1oHa3jptcWXPGaYHeK0ERf_HUO2GbRtxdV0Fpbrmax/exec";
+const TOTAL = 99, PER_PAGE = 10;
+let page = 1;
 
-/* ===============================
-   AUTO-GENERATE 99 PERTANYAAN
-================================ */
-const questions = Array.from({ length: 99 }, (_, i) => ({
-  nomor: i + 1,
-  teks: "Pertanyaan nomor " + (i + 1)
+/* ===== DATA PERTANYAAN ===== */
+const questions = Array.from({length: TOTAL}, (_,i)=>({
+  no: i+1,
+  text: `Pertanyaan nomor ${i+1}`,
+  branch: [5,13,24,37,42].includes(i+1)
 }));
 
-const container = document.getElementById("questionContainer");
+/* ===== RENDER PAGE ===== */
+function render(){
+  const box = document.getElementById("pagesContainer");
+  box.innerHTML="";
+  let start=(page-1)*PER_PAGE, end=Math.min(start+PER_PAGE,TOTAL);
 
-questions.forEach(q => {
-  const div = document.createElement("div");
-  div.className = "question";
-  div.innerHTML = `
-    <p><strong>${q.nomor}. ${q.teks}</strong></p>
-    <label><input type="radio" name="q${q.nomor}" value="a" required> a</label>
-    <label><input type="radio" name="q${q.nomor}" value="b"> b</label>
-    <label><input type="radio" name="q${q.nomor}" value="c"> c</label>
-    <label><input type="radio" name="q${q.nomor}" value="d"> d</label>
-  `;
-  container.appendChild(div);
-});
+  for(let i=start;i<end;i++){
+    let q=questions[i];
+    let div=document.createElement("div");
+    div.className="question";
+    div.innerHTML=`
+      <p><strong>${q.no}. ${q.text}</strong></p>
+      <label><input type="radio" name="q${q.no}" value="a" required>a</label>
+      <label><input type="radio" name="q${q.no}" value="b">b</label>
+      <label><input type="radio" name="q${q.no}" value="c">c</label>
+      <label><input type="radio" name="q${q.no}" value="d">d</label>
 
-/* ===============================
-   CEK KUOTA JEMAAT REALTIME
-================================ */
-const jemaatSelect = document.getElementById("jemaatSelect");
-const kuotaInfo = document.getElementById("kuotaInfo");
-const submitBtn = document.getElementById("submitBtn");
+      ${q.branch ? `
+      <div id="b${q.no}" style="display:none;margin-left:15px">
+        <em>Pertanyaan lanjutan</em><br>
+        <label><input type="radio" name="q${q.no}_b" value="a">a</label>
+        <label><input type="radio" name="q${q.no}_b" value="b">b</label>
+        <label><input type="radio" name="q${q.no}_b" value="c">c</label>
+        <label><input type="radio" name="q${q.no}_b" value="d">d</label>
+      </div>` : ``}
+    `;
+    box.appendChild(div);
 
-jemaatSelect.addEventListener("change", () => {
-  const jemaat = jemaatSelect.value;
-  if (!jemaat) return;
-
-  fetch(`${SCRIPT_URL}?action=cekKuota&jemaat=${encodeURIComponent(jemaat)}`)
-    .then(res => res.json())
-    .then(data => {
-      if (data.sisa <= 0) {
-        kuotaInfo.textContent = "❌ Kuota jemaat sudah penuh (10 responden)";
-        kuotaInfo.style.color = "red";
-        submitBtn.disabled = true;
-      } else {
-        kuotaInfo.textContent = `✅ Sisa kuota: ${data.sisa} responden`;
-        kuotaInfo.style.color = "green";
-        submitBtn.disabled = false;
-      }
-    });
-});
-
-/* ===============================
-   SUBMIT SURVEY
-================================ */
-document.getElementById("surveyForm").addEventListener("submit", function(e) {
-  e.preventDefault();
-
-  const jemaat = jemaatSelect.value;
-  if (!jemaat) {
-    alert("Pilih jemaat terlebih dahulu");
-    return;
+    if(q.branch){
+      div.querySelectorAll(`input[name="q${q.no}"]`).forEach(r=>{
+        r.onchange=e=>{
+          document.getElementById(`b${q.no}`).style.display=
+            e.target.value==="c"?"block":"none";
+        };
+      });
+    }
   }
 
-  const formData = new FormData(e.target);
-  const jawaban = [];
+  prevBtn.style.display = page===1?"none":"inline";
+  nextBtn.textContent = page===Math.ceil(TOTAL/PER_PAGE)?"Kirim Survey":"Berikutnya ➡";
+}
+render();
 
-  for (let i = 1; i <= 99; i++) {
-    jawaban.push(formData.get("q" + i) || "");
-  }
+/* ===== NAV ===== */
+prevBtn.onclick=()=>{page--;render();scrollTo(0,0)};
+nextBtn.onclick=()=>{
+  if(page<Math.ceil(TOTAL/PER_PAGE)){page++;render();scrollTo(0,0)}
+  else document.getElementById("surveyForm").requestSubmit();
+};
 
-  fetch(SCRIPT_URL, {
-    method: "POST",
-    body: JSON.stringify({
-      jemaat: jemaat,
-      jawaban: jawaban
-    })
-  })
-  .then(res => res.json())
-  .then(data => {
-    alert(data.message || "Survey berhasil dikirim");
-    location.reload();
-  })
-  .catch(err => {
-    console.error(err);
-    alert("Gagal mengirim survey");
-  });
-});
+/* ===== CEK KUOTA ===== */
+jemaatSelect.onchange=()=>{
+ fetch(`${SCRIPT_URL}?action=cekKuota&jemaat=${jemaatSelect.value}`)
+ .then(r=>r.json()).then(d=>{
+   kuotaInfo.textContent=d.sisa>0?`Sisa kuota: ${d.sisa}`:"Kuota penuh";
+   nextBtn.disabled=d.sisa<=0;
+ });
+};
+
+/* ===== SUBMIT ===== */
+surveyForm.onsubmit=e=>{
+ e.preventDefault();
+ let fd=new FormData(surveyForm);
+ let data=[];
+ for(let i=1;i<=99;i++){
+   data.push({utama:fd.get("q"+i)||"", lanjutan:fd.get("q"+i+"_b")||""});
+ }
+ fetch(SCRIPT_URL,{method:"POST",body:JSON.stringify({
+   jemaat:jemaatSelect.value, jawaban:data
+ })}).then(r=>r.json()).then(d=>{
+   alert(d.message); location.reload();
+ });
+};
 </script>
 
 </body>
